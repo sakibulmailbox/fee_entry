@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tuition Fee Data Entry </title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --color-white: #ffffff;
+            --color-primary: #74117c;
+            --color-primary-hover: #5a0b61;
+            --color-light-header: #f4ecf7;
+            --color-header-text: #74117c;
+            --color-accent-red: #ce1126;
+            --border-radius: 12px;
+            --box-shadow: 0 4px 12px rgba(116, 17, 124, 0.08);
+        }
+        body { font-family: 'Poppins', Arial, sans-serif; background: #f5f4f7; padding: 20px; color: #111; }
+        .main-container { max-width: 1300px; margin: 0 auto; }
+        .school-header { text-align: center; margin-bottom: 24px; background: var(--color-primary); padding: 20px; border-radius: var(--border-radius); box-shadow: var(--box-shadow); }
+        .school-header h2 { color: white; font-size: 1.5rem; font-weight: 700; }
+        .school-header h3 { color: #f4ecf7; font-size: 1rem; font-weight: 500; margin-top: 5px; }
+        .card-panel { background: var(--color-white); border-radius: var(--border-radius); padding: 20px 24px; margin-bottom: 25px; box-shadow: var(--box-shadow); border: 1px solid #e1bee7; }
+        .row { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; margin-bottom: 12px; }
+        .row label { font-weight: 600; color: #333; min-width: 110px; font-size: 0.95rem; }
+        select, input { padding: 10px 12px; border-radius: 8px; border: 1px solid #d1c4e9; font-size: 0.95rem; flex: 1; font-family: 'Poppins', sans-serif; width: 100%; }
+        button { background: var(--color-primary); color: white; border: none; padding: 12px 24px; border-radius: 10px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        button:hover { background: var(--color-primary-hover); }
+        .fee-table-container { overflow-x: auto; margin: 15px 0; }
+        table { width: 100%; border-collapse: collapse; background: var(--color-white); border-radius: 12px; overflow: hidden; box-shadow: var(--box-shadow); }
+        th, td { border: 1px solid #e1bee7; padding: 8px 4px; text-align: center; font-size: 0.8rem; }
+        th:first-child, td:first-child { font-size: 0.75rem; text-align: left; padding-left: 8px; line-height: 1.2; }
+        th { background: var(--color-light-header); color: var(--color-header-text); font-weight: 600; }
+        .recv-input { width: 70px; padding: 5px; text-align: center; border: 1px solid #d1c4e9; border-radius: 4px; }
+        footer { text-align: center; margin-top: 35px; font-size: 12px; color: #74117c; padding: 15px; }
+        #loadingMsg { position: fixed; top: 30%; left: 50%; transform: translateX(-50%); background: white; padding: 20px; border-radius: 20px; box-shadow: 0 20px 35px rgba(0,0,0,0.15); z-index: 1000; display: none; }
+        
+        /* Modal Styles */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 2000; }
+        .modal-box { background: white; padding: 25px; border-radius: 15px; max-width: 500px; width: 90%; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+        .modal-box h3 { margin-bottom: 15px; color: var(--color-primary); text-align: center; }
+        .summary-list { margin: 15px 0; font-size: 0.9rem; line-height: 1.6; }
+        .modal-btns { display: flex; gap: 10px; margin-top: 20px; }
+        .modal-btns button { flex: 1; }
+    </style>
+</head>
+<body>
+<div class="main-container">
+    <div class="school-header">
+        <h2>UCEP Robertsongonj Technical School</h2>
+        <h3>Tuition Fee Data Entry - 26</h3>
+    </div>
+
+    <div class="card-panel">
+        <div class="row"><label>Class:</label><select id="classSelect">
+            <option value="VIA_1st">VIA_1st</option><option value="VIB_1st">VIB_1st</option>
+            <option value="VIIA_1st">VIIA_1st</option><option value="VIIB_1st">VIIB_1st</option>
+            <option value="VIIIA_1st">VIIIA_1st</option><option value="VIIIB_1st">VIIIB_1st</option>
+            <option value="IXA_1st">IXA_1st</option><option value="IXB_1st">IXB_1st</option>
+            <option value="IXC_1st">IXC_1st</option>
+            <option value="X (ICT)1st">X (ICT)1st</option><option value="X (GEW)1st">X (GEW)1st</option><option value="X (EMW)1st">X (EMW)1st</option>
+            <option value="SSC-26 (ICT)1st">SSC-26 (ICT)1st</option><option value="SSC-26 (GEW)1st">SSC-26 (GEW)1st</option><option value="SSC-26 (EMW)1st">SSC-26 (EMW)1st</option>
+        </select></div>
+        <div class="row"><label>Roll Number:</label><input type="number" id="rollInput" placeholder="Enter Roll"></div>
+        <div class="row" style="justify-content:center; gap: 10px;">
+            <button onclick="searchData()">🔍 Search</button>
+            <button onclick="clearAllData()" style="background: #ce1126;">🗑️ Clear</button>
+        </div>
+    </div>
+
+    <div class="row" id="nameRow" style="display:none; background:#fbf0fc; padding:15px; border-radius:10px;">
+        <label>Name:</label><input type="text" id="nameField" readonly>
+    </div>
+
+    <div class="fee-table-container">
+        <table id="feeTable" style="display: none;">
+            <thead>
+                <tr><th>Fee Details</th><th>Target Tk.</th><th>Paid Tk.</th><th>Due Tk.</th><th>Receive</th></tr>
+            </thead>
+            <tbody id="feeBody">
+                <tr><td>Admission fees</td><td id="B2">-</td><td id="C2">-</td><td id="D2">-</td><td><input type="number" class="recv-input" id="R2" oninput="calcTotals()" placeholder="0"></td></tr>
+                <tr><td>Session Fees</td><td id="B3">-</td><td id="C3">-</td><td id="D3">-</td><td><input type="number" class="recv-input" id="R3" oninput="calcTotals()" placeholder="0"></td></tr>
+                <tr><td>Tuition fees</td><td id="B4">-</td><td id="C4">-</td><td id="D4">-</td><td><input type="number" class="recv-input" id="R4" oninput="calcTotals()" placeholder="0"></td></tr>
+                <tr><td>ICT fees</td><td id="B5">-</td><td id="C5">-</td><td id="D5">-</td><td><input type="number" class="recv-input" id="R5" oninput="calcTotals()" placeholder="0"></td></tr>
+                <tr><td>Annual Sports fees</td><td id="B6">-</td><td id="C6">-</td><td id="D6">-</td><td><input type="number" class="recv-input" id="R6" oninput="calcTotals()" placeholder="0"></td></tr>
+                <tr><td>Registration fees</td><td id="B7">-</td><td id="C7">-</td><td id="D7">-</td><td><input type="number" class="recv-input" id="R7" oninput="calcTotals()" placeholder="0"></td></tr>
+                <tr><td>Form fill up fees</td><td id="B8">-</td><td id="C8">-</td><td id="D8">-</td><td><input type="number" class="recv-input" id="R8" oninput="calcTotals()" placeholder="0"></td></tr>
+                <tr><td>Exam<br>fees</td><td id="B9">-</td><td id="C9">-</td><td id="D9">-</td><td><input type="number" class="recv-input" id="R9" oninput="calcTotals()" placeholder="0"></td></tr>
+                <tr><td>Money Receipt Book</td><td id="B10">-</td><td id="C10">-</td><td id="D10">-</td><td><input type="number" class="recv-input" id="R10" oninput="calcTotals()" placeholder="0"></td></tr>
+                <tr style="font-weight:bold; background:#f4ecf7;"><td>Total</td><td id="B11">-</td><td id="C11">-</td><td id="D11">-</td><td id="R11">0</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div id="actionPanel" style="display:none; background: #fff; padding: 20px; border-radius: 12px; border: 1px solid #e1bee7;">
+        <div class="row"><label>Date:</label><input type="date" id="dateInput"></div>
+        <div class="row"><label>MR No.:</label><input type="text" id="mrInput" placeholder="Money Receipt Number"></div>
+        <button onclick="openReview()" style="width: 100%; background: #28a745;">🚀 Send Data</button>
+    </div>
+
+    <div id="confirmModal" class="modal-overlay">
+        <div class="modal-box">
+            <h3>Are you sure?</h3>
+            <div id="summaryContent" class="summary-list"></div>
+            <div class="modal-btns">
+                <button onclick="confirmAndSend()" style="background:#28a745;">Yes</button>
+                <button onclick="closeModal()" style="background:#ce1126;">No</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>Developed by Md. Sakibul Islam</footer>
+</div>
+
+<div id="loadingMsg">⏳ Please wait...</div>
+
+<script>
+    const SHEET_ID = "1_UnACuEe2B4X0GrHpQt4l8t8Hb7a7H9H";
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwkbQopHdgKVgynmjC8sFOq0qDeoSYM3gCu3ctXHeYZPiink9adwV9z9c76mMoDf7CiRg/exec";
+
+    function calcTotals() {
+        let totalR = 0;
+        for(let i=2; i<=10; i++) totalR += parseFloat(document.getElementById('R'+i).value || 0);
+        document.getElementById('R11').innerText = totalR;
+
+        let totalB = 0, totalC = 0, totalD = 0;
+        for(let i=2; i<=10; i++) {
+            totalB += parseFloat(document.getElementById('B'+i).innerText || 0);
+            totalC += parseFloat(document.getElementById('C'+i).innerText || 0);
+            totalD += parseFloat(document.getElementById('D'+i).innerText || 0);
+        }
+        document.getElementById('B11').innerText = totalB;
+        document.getElementById('C11').innerText = totalC;
+        document.getElementById('D11').innerText = totalD;
+    }
+
+    function showLoading() { document.getElementById("loadingMsg").style.display = "block"; }
+    function hideLoading() { document.getElementById("loadingMsg").style.display = "none"; }
+
+    function clearAllData() {
+        document.getElementById("classSelect").selectedIndex = 0;
+        clearForNextEntry();
+    }
+
+    function clearForNextEntry() {
+        document.getElementById("rollInput").value = "";
+        document.getElementById("nameField").value = "";
+        document.getElementById("mrInput").value = "";
+        document.getElementById("dateInput").value = "";
+        document.getElementById("feeTable").style.display = "none";
+        document.getElementById("actionPanel").style.display = "none";
+        document.getElementById("nameRow").style.display = "none";
+        for(let i=2; i<=10; i++) { 
+            if(document.getElementById('R'+i)) document.getElementById('R'+i).value = "";
+        }
+        calcTotals();
+    }
+
+    // Modal Functions
+    function openReview() {
+        const date = document.getElementById('dateInput').value;
+        const mrNo = document.getElementById('mrInput').value;
+        if(!date || !mrNo) return alert("Please fill Date and MR No");
+        
+        let html = `<strong>Class:</strong> ${document.getElementById('classSelect').value}<br>
+                    <strong>Roll:</strong> ${document.getElementById('rollInput').value}<br>
+                    <strong>Name:</strong> ${document.getElementById('nameField').value}<br>
+                    <strong>Date:</strong> ${date}<br>
+                    <strong>MR No:</strong> ${mrNo}<br><hr style="margin:10px 0;">`;
+        
+        const fees = ["Admission", "Session", "Tuition", "ICT", "Sports", "Registration", "Form Fill Up", "Exam", "MR Book"];
+        for(let i=0; i<fees.length; i++) {
+            let val = document.getElementById('R'+(i+2)).value;
+            if(val > 0) html += `<strong>${fees[i]}:</strong> ${val} Tk.<br>`;
+        }
+        html += `<hr><strong>Total Received: ${document.getElementById('R11').innerText} Tk.</strong>`;
+        
+        document.getElementById('summaryContent').innerHTML = html;
+        document.getElementById('confirmModal').style.display = 'flex';
+    }
+
+    function closeModal() { document.getElementById('confirmModal').style.display = 'none'; }
+
+    async function confirmAndSend() {
+        closeModal();
+        await sendData();
+    }
+
+    async function loadData() {
+        showLoading();
+        const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&t=${Date.now()}`;
+        try {
+            const res = await fetch(url);
+            const text = await res.text();
+            const json = JSON.parse(text.substring(47, text.length - 2));
+            hideLoading();
+            return json.table.rows.map(r => r.c.map(c => c ? c.v : ""));
+        } catch(e) { hideLoading(); alert("Error loading data"); return []; }
+    }
+
+    async function searchData() {
+        const cls = document.getElementById("classSelect").value;
+        const roll = document.getElementById("rollInput").value.trim();
+        if(!roll) return alert("Enter Roll");
+        
+        const rows = await loadData();
+        const match = rows.find(r => String(r[2]) === (cls + roll));
+        if(!match) return alert("Not found");
+
+        document.getElementById("nameField").value = match[3];
+        document.getElementById("nameRow").style.display = "flex";
+        document.getElementById("feeTable").style.display = "table";
+        document.getElementById("actionPanel").style.display = "block";
+        document.getElementById("dateInput").valueAsDate = new Date();
+
+        const cells = [ [4,5], [7,8], [28,29], [13,14], [10,11], [19,20], [22,23], [25,26], [16,17] ];
+        for(let i=0; i<cells.length; i++) {
+            let rowIdx = i+2;
+            document.getElementById('B'+rowIdx).innerText = match[cells[i][0]] || 0;
+            document.getElementById('C'+rowIdx).innerText = match[cells[i][1]] || 0;
+            document.getElementById('D'+rowIdx).innerText = (match[cells[i][0]] || 0) - (match[cells[i][1]] || 0);
+        }
+        calcTotals();
+    }
+
+    async function sendData() {
+        const data = {
+            date: document.getElementById('dateInput').value,
+            mrNo: document.getElementById('mrInput').value,
+            class: document.getElementById('classSelect').value,
+            roll: document.getElementById('rollInput').value,
+            name: document.getElementById('nameField').value,
+            admission: document.getElementById('R2').value || 0,
+            session: document.getElementById('R3').value || 0,
+            tuition: document.getElementById('R4').value || 0,
+            ict: document.getElementById('R5').value || 0,
+            sports: document.getElementById('R6').value || 0,
+            registration: document.getElementById('R7').value || 0,
+            formFillUp: document.getElementById('R8').value || 0,
+            exam: document.getElementById('R9').value || 0,
+            mrBook: document.getElementById('R10').value || 0,
+            total: document.getElementById('R11').innerText
+        };
+
+        showLoading();
+        try {
+            await fetch(WEB_APP_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                body: JSON.stringify(data)
+            });
+            alert("Data Sent Successfully!");
+            clearForNextEntry();
+        } catch(e) { alert("Error sending data"); }
+        hideLoading();
+    }
+</script>
+</body>
+</html>
